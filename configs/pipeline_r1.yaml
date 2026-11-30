@@ -482,3 +482,39 @@ steps:
           --classes, "{D}/class_list.csv", --tta, --out, runs/submissions/r1_final3_repro.csv, --validator, "{D}/validate_predictions.py"]
   - name: repro_check
     cmd: [python, -m, tools.compare_csv, runs/submissions/r1_final3_g025.csv, runs/submissions/r1_final3_repro.csv]
+  # --- 30 Nov: push for higher mAP_K before the 2 Dec deadline. Multi-scale TTA sweep on A-val with B_final3 (scale 1.0
+  #     alone = R1, 0.3939), then A6 = A5 + 12 epochs overnight; B-stage from the best base on the lab GPU 1 Dec. ---
+  - name: infer_A_val_final3_s125
+    cmd: [python, -m, anveshak.infer, --weights, runs/B_final3/weights/last.pt, --images, "{D}/dataset_A/images", --tiles, "{D}/dataset_A/tiles.csv",
+          --subset, splits/dataset_A_val.txt, --classes, "{D}/class_list.csv", --tta, --scales, 1.0, 1.25, --out, runs/eval/A_val_final3_s125.csv]
+  - name: score_A_val_final3_s125
+    cmd: [python, tools/oe_score.py, runs/eval/A_val_final3_s125.csv, --labels, "{D}/dataset_A/labels", --tiles, splits/dataset_A_val.txt,
+          --classes, "{D}/class_list.csv", --per-class]
+  - name: infer_A_val_final3_s15
+    cmd: [python, -m, anveshak.infer, --weights, runs/B_final3/weights/last.pt, --images, "{D}/dataset_A/images", --tiles, "{D}/dataset_A/tiles.csv",
+          --subset, splits/dataset_A_val.txt, --classes, "{D}/class_list.csv", --tta, --scales, 1.0, 1.5, --out, runs/eval/A_val_final3_s15.csv]
+  - name: score_A_val_final3_s15
+    cmd: [python, tools/oe_score.py, runs/eval/A_val_final3_s15.csv, --labels, "{D}/dataset_A/labels", --tiles, splits/dataset_A_val.txt,
+          --classes, "{D}/class_list.csv", --per-class]
+  - name: infer_A_val_final3_s15only
+    cmd: [python, -m, anveshak.infer, --weights, runs/B_final3/weights/last.pt, --images, "{D}/dataset_A/images", --tiles, "{D}/dataset_A/tiles.csv",
+          --subset, splits/dataset_A_val.txt, --classes, "{D}/class_list.csv", --tta, --scales, 1.5, --out, runs/eval/A_val_final3_s15only.csv]
+  - name: score_A_val_final3_s15only
+    cmd: [python, tools/oe_score.py, runs/eval/A_val_final3_s15only.csv, --labels, "{D}/dataset_A/labels", --tiles, splits/dataset_A_val.txt,
+          --classes, "{D}/class_list.csv", --per-class]
+  - name: infer_A_val_final3_s152
+    cmd: [python, -m, anveshak.infer, --weights, runs/B_final3/weights/last.pt, --images, "{D}/dataset_A/images", --tiles, "{D}/dataset_A/tiles.csv",
+          --subset, splits/dataset_A_val.txt, --classes, "{D}/class_list.csv", --tta, --scales, 1.0, 1.5, 2.0, --out, runs/eval/A_val_final3_s152.csv]
+  - name: score_A_val_final3_s152
+    cmd: [python, tools/oe_score.py, runs/eval/A_val_final3_s152.csv, --labels, "{D}/dataset_A/labels", --tiles, splits/dataset_A_val.txt,
+          --classes, "{D}/class_list.csv", --per-class]
+  - name: A6
+    train: A6
+    cmd: [python, -m, anveshak.train, --name, A6, --data, "{read:runs/eval/a2_data.txt}", --from, runs/A5/weights/last.pt,
+          epochs=12, val=False, tile=True, imgsz=640, batch=8, nbs=64, workers=4, optimizer=SGD, lr0=0.002, warmup_epochs=1, close_mosaic=2, scale=0.25]
+  - name: infer_A_val_A6
+    cmd: [python, -m, anveshak.infer, --weights, runs/A6/weights/last.pt, --images, "{D}/dataset_A/images", --tiles, "{D}/dataset_A/tiles.csv",
+          --subset, splits/dataset_A_val.txt, --classes, "{D}/class_list.csv", --out, runs/eval/A_val_A6.csv]
+  - name: score_A_val_A6
+    cmd: [python, tools/oe_score.py, runs/eval/A_val_A6.csv, --labels, "{D}/dataset_A/labels", --tiles, splits/dataset_A_val.txt,
+          --classes, "{D}/class_list.csv", --per-class]
