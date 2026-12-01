@@ -1,6 +1,6 @@
 """Copy of a dataset yaml where some known classes are relabelled to the unknown slot (50), so a fine-tune learns
-what "an object that isn't one of my classes" looks like (held-out-class training, ORE/OW-DETR style). The model
-trained on it is used only for unknown boxes; known boxes still come from the main lineage (tools/merge_unknown.py).
+what "an object that isn't one of my classes" looks like (held-out-class training, ORE/OW-DETR style). Tried on 1 Dec
+(HO1, A4 + 12 epochs): best proxy U-F1 0.091 vs 0.122 for A4, so it was not used. Kept as a documented negative result.
 
   python -m tools.holdout --data D:/data/round1/yolo/data_A.yaml --classes 22 16 11 6 3 2 --out D:/data/round1_ho
 

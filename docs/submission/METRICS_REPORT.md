@@ -4,22 +4,22 @@ Prepared on 27 November 2026 for the Techfest IIT Bombay open world remote sensi
 
 ## 1. Summary
 
-I trained one detector from random initialisation and improved it in stages. My submitted model is **B_final3**, which descends from a single lineage A, A2, A3, A4 and then B_final3.
+We trained one detector from random initialisation and improved it in stages. Our submitted model is **B_final3**, which descends from a single lineage A, A2, A3, A4 and then B_final3.
 
 | Measure | Value |
 |---|---|
 | Known class mAP at IoU 0.5 on Set A validation (mAP_K) | **0.394** |
-| Unknown F1 on my 430 object proxy | **0.122** |
+| Unknown F1 on our 430 object proxy | **0.122** |
 | Estimated overall score (100 times the harmonic mean) | **about 18.6** |
 | Submitted file | r1_final3_g025.csv with 780,021 rows and 944 unknown rows |
 | Official validator | passes with no errors |
 | Reproduction from the checkpoint | 780,021 of 780,021 rows match exactly |
 
-The overall score is only an estimate because the test labels are hidden. I computed it from my own held out data as explained in section 6.
+The overall score is only an estimate because the test labels are hidden. We computed it from our own held out data as explained in section 6.
 
-## 2. Data I used
+## 2. Data we used
 
-I used only the data released for Round 1. I used no external data and no pretrained weights.
+We used only the data released for Round 1. We used no external data and no pretrained weights.
 
 | Split | Tiles | Use |
 |---|---|---|
@@ -42,7 +42,7 @@ The test images were never used for training, tuning or labelling.
 
 ## 4. Results of the main lineage
 
-All mAP_K numbers below are AP at IoU 0.5 averaged over the 30 Set A classes on the held out Set A validation split. I scored every model under the same post processing so that the numbers are comparable.
+All mAP_K numbers below are AP at IoU 0.5 averaged over the 30 Set A classes on the held out Set A validation split. We scored every model under the same post processing so that the numbers are comparable.
 
 | Stage | What changed | Epochs | GPU hours | mAP_K |
 |---|---|---|---|---|
@@ -56,7 +56,7 @@ The tile recipe gave the largest gains of the project. Each further block of 12 
 
 ## 5. Results of the Set B fine tunes
 
-Each fine tune starts from a base model and adds the ten few shot classes. I measured how much Set A accuracy each one kept.
+Each fine tune starts from a base model and adds the ten few shot classes. We measured how much Set A accuracy each one kept.
 
 | Fine tune | Base | Recipe | Epochs | GPU hours | mAP_K | Loss against its base |
 |---|---|---|---|---|---|---|
@@ -69,11 +69,11 @@ Each fine tune starts from a base model and adds the ten few shot classes. I mea
 
 Matching the fine tune recipe to the base recipe cut the forgetting from 0.027 to about 0.01.
 
-Few shot accuracy on the Set B validation split was 0.079 for B, 0.075 for B2 and 0.092 for B2 with test time augmentation. The later fine tunes trained on all of Set B including its validation tiles, so I do not report a Set B score for them.
+Few shot accuracy on the Set B validation split was 0.079 for B, 0.075 for B2 and 0.092 for B2 with test time augmentation. The later fine tunes trained on all of Set B including its validation tiles, so we do not report a Set B score for them.
 
 ## 6. Unknown detection
 
-The competition counts unknown boxes without ranking, so every false unknown lowers precision. I built a proxy because the training data has no unknown labels. My Set A models never saw any Set B tile, so the ten Set B classes behave like unknown objects for them. On all of Set B that gives about 430 unknown objects.
+The competition counts unknown boxes without ranking, so every false unknown lowers precision. We built a proxy because the training data has no unknown labels. Our Set A models never saw any Set B tile, so the ten Set B classes behave like unknown objects for them. On all of Set B that gives about 430 unknown objects.
 
 ### 6.1 Unknown F1 by base model
 
@@ -109,7 +109,7 @@ The curve is smooth with a clear peak at 0.25. The cost on known classes was neg
 
 ### 7.1 Recipe ablation
 
-I fine tuned Stage A for 10 epochs on a quarter of the data under four settings.
+We fine tuned Stage A for 10 epochs on a quarter of the data under four settings.
 
 | Setting | mAP_K |
 |---|---|
@@ -127,6 +127,10 @@ A per class confusion check on Stage A showed that 3,606 known objects were outp
 ### 7.3 Test time augmentation
 
 Four flipped views merged by the same suppression step raised B2 by 0.014 on Set A and by 0.017 on the Set B few shot classes, so every final CSV uses it.
+
+### 7.4 Held out class training for unknowns (not used)
+
+We fine tuned A4 for 12 epochs with six Set A classes relabelled as unknown, so the unused unknown slot would learn what an unfamiliar object looks like. On the 430 object proxy its best unknown F1 was 0.091 with the softer penalty, 0.071 with the original penalty and 0.026 from the unknown slot alone, all below the 0.122 of A4. The model learned the six held out classes rather than unfamiliar objects in general, so we did not use it.
 
 ## 8. Per class results of the submitted model
 
@@ -172,7 +176,7 @@ The Stage A column uses its original post processing and the B_final3 column use
 
 * A few classes are still confused with the two dominant classes, for example j6yvz6udoms and p55s511cysh with o1f7fks8if4, and xvoincbmb42 with uap2j6grlou. Stronger sampling did not fix this.
 * Class y9apdit2y41 has large objects of about 120 pixels and is still mostly missed.
-* Unknown F1 is the weaker half of the score and depends on a proxy of about 430 objects, so I expect some variation on the test set.
+* Unknown F1 is the weaker half of the score and depends on a proxy of about 430 objects, so we expect some variation on the test set.
 
 ## 10. Compute
 

@@ -1,6 +1,6 @@
 # Anveshak: open-world object detection for remote sensing
 
-Solo entry for Techfest 2026-27 Anveshak (IITB-HRTI). One YOLO11-P2 detector, **trained from random
+Team entry (VIT Vellore) for Techfest 2026-27 Anveshak (IITB-HRTI). One YOLO11-P2 detector, **trained from random
 initialisation**, that detects the known classes, flags everything else as `unknown`, and learns new
 classes from a few images without forgetting. The model is a single lineage: Set A → Set B → Round 2.
 
