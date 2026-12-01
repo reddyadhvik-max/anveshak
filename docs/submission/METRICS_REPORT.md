@@ -51,8 +51,10 @@ All mAP_K numbers below are AP at IoU 0.5 averaged over the 30 Set A classes on 
 | A3 | 12 more epochs with the same recipe | 12 | 6.1 | 0.379 |
 | A4 | 12 more epochs with the same recipe | 12 | 6.5 | 0.404 |
 | A5 | 12 more epochs with the same recipe | 12 | 6.1 | 0.418 |
+| A6 | 12 more epochs with the same recipe | 12 | about 6 | 0.429 |
+| A7 | 12 more epochs with the same recipe | 12 | about 6 | 0.440 |
 
-The tile recipe gave the largest gains of the project. Each further block of 12 epochs still helped, though the gain shrank from 0.055 to 0.015.
+The tile recipe gave the largest gains of the project. Each further block of 12 epochs still helped, though the gain shrank from 0.055 to about 0.011.
 
 ## 5. Results of the Set B fine tunes
 
@@ -66,6 +68,7 @@ Each fine tune starts from a base model and adds the ten few shot classes. We me
 | B_final2 | A3 | 640 pixel tiles at half learning rate | 25 | 10.2 | 0.368 | 0.011 |
 | **B_final3** | **A4** | **640 pixel tiles at half learning rate** | **25** | **9.6** | **0.394** | **0.009** |
 | B_final4 | A5 | 640 pixel tiles | 25 | 9.8 | 0.414 | 0.005 |
+| B_final5 | A7 | 640 pixel tiles | 25 | about 10 | 0.425 | 0.015 |
 
 Matching the fine tune recipe to the base recipe cut the forgetting from 0.027 to about 0.01.
 
@@ -82,8 +85,10 @@ The competition counts unknown boxes without ranking, so every false unknown low
 | A3 | 0.106 | 0.119 |
 | A4 | 0.090 | **0.122** |
 | A5 | 0.090 | 0.095 |
+| A6 | not measured | 0.090 |
+| A7 | not measured | 0.077 |
 
-Stronger base models became better at known classes but more confident that unfamiliar objects belong to a known class. The softer penalty recovered most of that loss for A4.
+Stronger base models became better at known classes but more confident that unfamiliar objects belong to a known class. The softer penalty recovered most of that loss for A4. The trend held for A6 and A7, so more base training lowered the overall score even as mAP_K rose.
 
 ### 6.2 Tuning the gamma setting on A3
 
@@ -104,6 +109,7 @@ The curve is smooth with a clear peak at 0.25. The cost on known classes was neg
 | r1_final2_g025 (A3 base) | 0.368 | 0.119 | 18.0 |
 | **r1_final3_g025 (A4 base)** | **0.394** | **0.122** | **18.6** |
 | r1_final4 at gamma 0.25 (A5 base) | 0.414 | 0.095 | 15.5 |
+| r1_final5 at gamma 0.25 (A7 base, flip TTA) | 0.443 | 0.077 | 13.1 |
 
 ## 7. Experiments that shaped the recipe
 
