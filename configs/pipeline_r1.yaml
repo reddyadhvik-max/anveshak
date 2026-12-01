@@ -549,14 +549,24 @@ steps:
     cmd: [python, tools/oe_score.py, runs/eval/A_val_A7.csv, --labels, "{D}/dataset_A/labels", --tiles, splits/dataset_A_val.txt,
           --classes, "{D}/class_list.csv", --per-class]
   # --- 1 Dec: final R1 candidate. B_final5 = the B_final4 recipe on the A7 base (A-val 0.4398), tag _a7, same lr0 file.
-  #     Known boxes from B_final5 (flip TTA + scales 1.0/1.25), unknown boxes from B_final3 (shipped postproc, gamma 0.25),
-  #     merged by tools.merge_unknown. A-val: plain / flip / flip+s125 so the scale gain is measured apart from the flip gain. ---
+  #     One checkpoint only (R1 rule: the checkpoint must reproduce the CSV; R2 continues from it), so no known/unknown merge.
+  #     A7 proxy at gamma 0.25 stands in for B_final5's U-F1 (as A4 did for B_final3). A-val: plain / flip / flip+s125, so the
+  #     scale gain is measured apart from the flip gain. Test CSV from B_final5 alone, both flip and flip+s125, each re-run
+  #     and compared (0 mismatches); the one that wins on A-val becomes r1_final5. ---
   - name: pseudo_B_a7
     cmd: [python, -m, tools.pseudo, --weights, runs/A7/weights/last.pt, --data, "{D}/yolo/data_B.yaml", --replay, "{read:runs/eval/a2_data.txt}",
           --all, --replay-n, 6000, --tag, _a7]
   - name: copypaste_a7
     cmd: [python, -m, tools.copypaste, --data, "{D}/yolo/data_B.yaml", --bg, "{D}/yolo/data_A.yaml", --mix, "{D}/yolo/data_B_mix_a7.yaml",
           --n, 1500, --all, --tag, _a7]
+  - name: infer_B_all_raw_A7_g025_tta
+    cmd: [python, -m, anveshak.infer, --weights, runs/A7/weights/last.pt, --images, "{D}/dataset_B/images", --tiles, "{D}/dataset_B/tiles.csv",
+          --subset, runs/eval/dataset_B_all.txt, --classes, "{D}/class_list.csv", --postproc, configs/postproc_sweep.yaml, --raw, --tta,
+          --set, unknown_gamma=0.25, --out, runs/eval/B_all_raw_A7_g025_tta.csv]
+  - name: unk_all_A7_g025
+    cmd: [python, tools/oe_score.py, runs/eval/B_all_raw_A7_g025_tta.csv, --labels, "{D}/dataset_B/labels", --tiles, runs/eval/dataset_B_all.txt,
+          --classes, "{D}/class_list.csv", --as-unknown, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39,
+          --sweep, 0.05, 0.1, 0.15, 0.2, --min-side, 32, 48, 64, --topk, 10, 20, --known-max, 1.0, 0.5]
   - name: B_final5
     train: B_final5
     cmd: [python, -m, anveshak.train, --name, B_final5, --data, "{D}/yolo/data_B_mix_a7_cp_a7.yaml", --from, runs/A7/weights/last.pt,
@@ -580,13 +590,19 @@ steps:
   - name: score_A_val_final5_s125
     cmd: [python, tools/oe_score.py, runs/eval/A_val_final5_s125.csv, --labels, "{D}/dataset_A/labels", --tiles, splits/dataset_A_val.txt,
           --classes, "{D}/class_list.csv", --per-class]
-  - name: test_raw_final5_s125
+  - name: r1_final5_tta
     cmd: [python, -m, anveshak.infer, --weights, runs/B_final5/weights/last.pt, --images, "{D}/test/images", --tiles, "{D}/test/tiles.csv",
-          --classes, "{D}/class_list.csv", --raw, --tta, --scales, 1.0, 1.25, --out, runs/eval/test_raw_final5_s125.csv]
-  - name: test_raw_final3
-    cmd: [python, -m, anveshak.infer, --weights, runs/B_final3/weights/last.pt, --images, "{D}/test/images", --tiles, "{D}/test/tiles.csv",
-          --classes, "{D}/class_list.csv", --raw, --tta, --out, runs/eval/test_raw_final3.csv]
-  - name: r1_final5_merged
-    cmd: [python, -m, tools.merge_unknown, --known, runs/eval/test_raw_final5_s125.csv, --unknown, runs/eval/test_raw_final3.csv,
-          --tiles, "{D}/test/tiles.csv", --out, runs/submissions/r1_final5_merged.csv, --validator, "{D}/validate_predictions.py",
-          --classes, "{D}/class_list.csv"]
+          --classes, "{D}/class_list.csv", --tta, --out, runs/submissions/r1_final5_tta.csv, --validator, "{D}/validate_predictions.py"]
+  - name: r1_final5_tta_repro
+    cmd: [python, -m, anveshak.infer, --weights, runs/B_final5/weights/last.pt, --images, "{D}/test/images", --tiles, "{D}/test/tiles.csv",
+          --classes, "{D}/class_list.csv", --tta, --out, runs/submissions/r1_final5_tta_repro.csv, --validator, "{D}/validate_predictions.py"]
+  - name: repro_check_final5_tta
+    cmd: [python, -m, tools.compare_csv, runs/submissions/r1_final5_tta.csv, runs/submissions/r1_final5_tta_repro.csv]
+  - name: r1_final5_s125
+    cmd: [python, -m, anveshak.infer, --weights, runs/B_final5/weights/last.pt, --images, "{D}/test/images", --tiles, "{D}/test/tiles.csv",
+          --classes, "{D}/class_list.csv", --tta, --scales, 1.0, 1.25, --out, runs/submissions/r1_final5_s125.csv, --validator, "{D}/validate_predictions.py"]
+  - name: r1_final5_s125_repro
+    cmd: [python, -m, anveshak.infer, --weights, runs/B_final5/weights/last.pt, --images, "{D}/test/images", --tiles, "{D}/test/tiles.csv",
+          --classes, "{D}/class_list.csv", --tta, --scales, 1.0, 1.25, --out, runs/submissions/r1_final5_s125_repro.csv, --validator, "{D}/validate_predictions.py"]
+  - name: repro_check_final5_s125
+    cmd: [python, -m, tools.compare_csv, runs/submissions/r1_final5_s125.csv, runs/submissions/r1_final5_s125_repro.csv]
