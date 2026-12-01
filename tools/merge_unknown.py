@@ -1,7 +1,7 @@
 """Known rows from one CSV, unknown rows from another, then the conflict rule and the usual CSV writer.
 Lets the strongest known-class model and the best unknown model each do one job (stronger bases absorb unknowns).
 
-  python tools/merge_unknown.py --known runs/eval/k_raw.csv --unknown runs/eval/u_raw.csv --tiles T.csv --out merged.csv
+  python -m tools.merge_unknown --known runs/eval/k_raw.csv --unknown runs/eval/u_raw.csv --tiles T.csv --out merged.csv
 
 Inputs should be written with infer.py --raw, so no conflict decisions were taken before the merge.
 """

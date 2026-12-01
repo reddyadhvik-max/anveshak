@@ -2,7 +2,7 @@
 what "an object that isn't one of my classes" looks like (held-out-class training, ORE/OW-DETR style). The model
 trained on it is used only for unknown boxes; known boxes still come from the main lineage (tools/merge_unknown.py).
 
-  python tools/holdout.py --data D:/data/round1/yolo/data_A.yaml --classes 22 16 11 6 3 2 --out D:/data/round1_ho
+  python -m tools.holdout --data D:/data/round1/yolo/data_A.yaml --classes 22 16 11 6 3 2 --out D:/data/round1_ho
 
 Images are hard-linked (same drive, no admin, no extra space); labels are rewritten. Repeated list lines (RFS) are kept.
 """
